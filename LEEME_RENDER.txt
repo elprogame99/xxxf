@@ -1,0 +1,35 @@
+SUBIR EL SERVIDOR DE LICENCIAS A RENDER (24/7, direccion fija)
+==============================================================
+Esta carpeta tiene SOLO lo que hay que subir: license_server.py, Dockerfile y requirements.txt.
+No lleva claves. La clave privada se pega en Render como variable, nunca como archivo.
+
+PASO 1 - GitHub
+  1. Crea una cuenta en https://github.com y un repositorio NUEVO y PRIVADO (nombre: licencias-levelclips).
+  2. En el repositorio pulsa "uploading an existing file" y arrastra los 3 archivos. Pulsa "Commit changes".
+
+PASO 2 - Render
+  1. Crea cuenta en https://render.com (entra con GitHub).
+  2. New > Web Service > elige el repositorio licencias-levelclips.
+  3. Language/Runtime: Docker (lo detecta solo). Escoge un plan de PAGO (el gratis se duerme y no guarda datos).
+  4. En "Environment Variables" agrega, una por una:
+       PAYPAL_ENV            sandbox   (luego live)
+       PAYPAL_CLIENT_ID      el Client ID
+       PAYPAL_SECRET         el Secret
+       LICENSE_PRIVATE_KEY   la clave privada (copiala de clave_privada.txt)
+       PRICE                 7.80
+       CURRENCY              USD
+       LICENSE_DAYS          30
+       LICENSE_DB            /data/licencias.db
+  5. En "Disks" > Add Disk: Mount Path = /data  (tamano minimo). Sin disco, cada reinicio borra los pedidos.
+  6. Pulsa Create Web Service. Espera a que diga "Live".
+
+PASO 3 - La direccion
+  1. Render te da una direccion fija, por ejemplo https://licencias-levelclips.onrender.com
+  2. Vuelve a Environment y agrega la variable:   PUBLIC_URL   (esa misma direccion). Guarda: se reinicia solo.
+  3. En LevelClips: Ajustes > Licencia > Configurar cuenta > Servidor de licencias: pega esa direccion > Guardar cuenta.
+
+PASO 4 - Comprobar
+  Abre la direccion en el navegador. Si sale "Not Found" o un mensaje JSON, el servidor esta vivo.
+  Haz una compra de prueba en sandbox. Cuando funcione, cambia PAYPAL_ENV a live y usa el Client ID y Secret de "Live".
+
+NO SUBAS NUNCA: clave_privada.txt, archivos .env, ni INICIAR_SERVIDOR_PRUEBAS.
